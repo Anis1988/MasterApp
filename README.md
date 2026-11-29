@@ -50,3 +50,5 @@ Each of your apps asks Master before AI calls and background jobs: `GET <master>
 emails. Apps keep the answer 30 s and carry on if Master can't be reached. The flags live in Upstash Redis
 (`KV_REST_API_URL` / `KV_REST_API_TOKEN`, Vercel → Storage). Pause / Pause everything set both flags for the app;
 "AI off everywhere" sets `ai` for all. The helper each app uses is in `connect/master-switch.ts`.
+Apps must ask Master's public domain (default `https://master-app-beige.vercel.app`, or `MASTER_URL`): the
+`master-app-anis-s-team1.vercel.app` address is behind Vercel Authentication, so a server gets a login redirect there.

@@ -337,7 +337,10 @@ export function Guide() {
           requests in your repos). Merge them.
         </li>
         <li>
-          If an app can’t find Master, add <code>MASTER_URL</code> = <code>{here}</code> to that app’s settings on Vercel or Netlify and redeploy it.
+          Apps must ask Master at an address that opens without a Vercel login (Vercel → this project → Settings → Domains, e.g.{' '}
+          <code>master-app-beige.vercel.app</code>). The <code>…-anis-s-team1.vercel.app</code> address asks for a Vercel login, so apps can’t
+          reach the switch there. If an app can’t find Master, add <code>MASTER_URL</code> = that address (this page is <code>{here}</code>) to
+          the app’s settings on Vercel or Netlify and redeploy it.
         </li>
       </ol>
       <h3>Light and dark</h3>
