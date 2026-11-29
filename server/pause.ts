@@ -21,7 +21,6 @@ async function apply(a: AppStatus, pause: boolean, switchNote: string | null): P
   if (a.kill) {
     if (switchNote === null) did.push(pause ? 'Kill switch: AI and jobs stopped' : 'Kill switch: cleared');
     else errors.push(`Kill switch: ${switchNote}`);
-    if (!a.kill.seenAt) did.push('(app not connected yet, so only the switch changed)');
   }
   if (a.host?.platform === 'vercel' && a.host.id && !a.self) {
     if (!!a.host.paused === pause) did.push(pause ? 'Vercel site was already paused' : 'Vercel site was already on');
@@ -43,6 +42,8 @@ async function apply(a: AppStatus, pause: boolean, switchNote: string | null): P
       errors.push(`${s.name}: ${errorText(e)}`);
     }
   }
+  // Only the kill switch changed, and the app doesn't ask it yet: say so (not when Vercel / GitHub did the job).
+  if (a.kill && !a.kill.seenAt && switchNote === null && did.length === 1) did.push('(app not connected yet, so only the switch changed)');
   return { id: a.id, name: a.name, ok: errors.length === 0, did, errors };
 }
 
