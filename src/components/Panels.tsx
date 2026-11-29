@@ -1,5 +1,5 @@
 import type { AppStatus, Extra, SetupItem, Spend, Status } from '../../server/types';
-import { ago, glyphBg, initials, platformName, toneClass, usd } from '../lib/format';
+import { ago, glyphBg, healthOf, initials, platformName, usd } from '../lib/format';
 import { Icon, PAUSE_ICON, Pill, PLAY_ICON, useArmed } from './ui';
 
 const MONTH = new Date().toLocaleString('en-US', { month: 'short' });
@@ -161,7 +161,7 @@ export function DevicesCard({ apps, offset }: { apps: AppStatus[]; offset: numbe
           const rel = a.repoInfo?.release;
           const failing = a.repoInfo?.ci?.tone === 'bad';
           const [tone, label] = failing ? ['warn', 'Checks failing'] : rel ? ['good', rel.tag] : ['muted', 'No release'];
-          const health = toneClass(a.tone, a.paused);
+          const health = healthOf(a);
           return (
             <li key={a.id}>
               <a className="list-row" data-health={health} href={rel?.url ?? a.repoInfo?.url ?? '#'} target="_blank" rel="noreferrer">
@@ -184,7 +184,7 @@ export function DevicesCard({ apps, offset }: { apps: AppStatus[]; offset: numbe
 
 function SiteTile({ app, onFlip, busy }: { app: AppStatus; onFlip: (pause: boolean) => void; busy: boolean }) {
   const [armed, press] = useArmed();
-  const tone = toneClass(app.tone, app.paused);
+  const tone = healthOf(app);
   const url = app.site?.url ?? app.url ?? app.host?.url;
   const line = app.paused
     ? 'Paused'
@@ -221,12 +221,13 @@ function SiteTile({ app, onFlip, busy }: { app: AppStatus; onFlip: (pause: boole
 export function SitesCard({ apps, busyId, onFlip }: { apps: AppStatus[]; busyId: string | null; onFlip: (id: string, pause: boolean) => void }) {
   const up = apps.filter((a) => a.site?.ok).length;
   const withSite = apps.filter((a) => a.site).length;
+  const paused = apps.filter((a) => a.site && !a.site.ok && healthOf(a) === 'paused').length;
   return (
     <section className="glass card" aria-label="Websites" id="websites">
       <div className="panel-head">
         <h2>Websites</h2>
-        <span className={`small ${up < withSite ? 'bad-text' : 'good-text'}`} style={{ fontWeight: 600 }}>
-          {up} of {withSite} up
+        <span className={`small ${up + paused < withSite ? 'bad-text' : 'good-text'}`} style={{ fontWeight: 600 }}>
+          {up} of {withSite} up{paused ? ` · ${paused} paused` : ''}
         </span>
       </div>
       <div className="site-grid">

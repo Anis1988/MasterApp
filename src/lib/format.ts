@@ -1,4 +1,4 @@
-import type { Platform, Tone } from '../../server/types';
+import type { AppStatus, Platform, Tone } from '../../server/types';
 
 /** "3 h ago" style, from an ISO date. */
 export function ago(iso?: string | null): string {
@@ -50,3 +50,6 @@ export const glyphBg = (index: number, paused = false) => {
 
 /** The CSS class for a status colour: paused wins over everything. */
 export const toneClass = (tone: Tone, paused = false) => (paused ? 'paused' : tone);
+
+/** An app's health colour. A site Vercel answers with "paused" is purple too, even when Master can't see the project. */
+export const healthOf = (a: AppStatus) => toneClass(a.tone, a.paused || a.site?.label === 'Paused');

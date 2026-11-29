@@ -1,5 +1,5 @@
 import type { AppStatus, Tone } from '../../server/types';
-import { ago, glyphBg, initials, platformName, toneClass } from '../lib/format';
+import { ago, glyphBg, healthOf, initials, platformName } from '../lib/format';
 import { ConfirmButton, Icon, PAUSE_ICON, Pill, PLAY_ICON, Spinner } from './ui';
 
 function Mini({ label, value, tone, href, title, wide }: { label: string; value: string; tone?: Tone | 'paused'; href?: string; title?: string; wide?: boolean }) {
@@ -29,7 +29,7 @@ export function AppCard({ app, index, owner, busy, onFlip }: { app: AppStatus; i
   const url = site?.url ?? app.url ?? host?.url;
   const jobs = repo?.schedules ?? [];
   const pausedSite = site?.label === 'Paused';
-  const health = toneClass(app.tone, app.paused);
+  const health = healthOf(app);
 
   return (
     <article className={`glass app ${app.tone}${app.paused ? ' is-paused' : ''}`} data-health={health}>
