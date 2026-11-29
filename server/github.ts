@@ -119,8 +119,29 @@ function isScheduled(repo: string, path: string): Promise<boolean> {
       { headers: headers() },
     );
     const text = j.encoding === 'base64' && j.content ? Buffer.from(j.content, 'base64').toString('utf8') : '';
-    return /^\s*-?\s*schedule\s*:/m.test(text) || /\bon\s*:\s*\[[^\]]*\bschedule\b/.test(text);
+    return hasSchedule(text);
   });
+}
+
+/**
+ * Is `schedule` one of the workflow's triggers (a key right under the top-level `on:`)? Any other `schedule:`
+ * (a workflow_dispatch input, an action's `with:`) doesn't count: that workflow doesn't run on a timer.
+ */
+export function hasSchedule(yaml: string): boolean {
+  const lines = yaml.replace(/\r/g, '').split('\n');
+  const start = lines.findIndex((l) => /^(?:on|"on"|'on'|true)\s*:/.test(l));
+  if (start < 0) return false;
+  const inline = lines[start].replace(/^[^:]*:/, '').replace(/\s#.*$/, '').trim();
+  if (inline) return /\bschedule\b/.test(inline); // on: { schedule: [...] }
+  let indent = -1;
+  for (const l of lines.slice(start + 1)) {
+    if (!l.trim() || /^\s*#/.test(l)) continue;
+    const ind = l.length - l.trimStart().length;
+    if (ind === 0) break;
+    if (indent < 0) indent = ind;
+    if (ind === indent && /^\s*-?\s*["']?schedule["']?\s*:/.test(l)) return true;
+  }
+  return false;
 }
 
 /** Workflows of this repo that run on a timer, and whether each is on. */
