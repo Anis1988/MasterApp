@@ -19,6 +19,8 @@ interface NDeploy {
   published_at?: string | null;
   title?: string | null;
   error_message?: string | null;
+  /** production, deploy-preview or branch-deploy. */
+  context?: string;
 }
 
 export interface NSite {
@@ -33,11 +35,12 @@ export interface NSite {
 
 export const sites = () => getJson<NSite[]>('Netlify', `${API}/sites?filter=all&per_page=100`, { headers: headers() });
 
+/** The newest production deploy: a failed deploy preview or branch deploy doesn't mean the live site's build failed. */
 export async function latestDeploy(siteId: string): Promise<NDeploy | undefined> {
-  const list = await getJson<NDeploy[]>('Netlify', `${API}/sites/${encodeURIComponent(siteId)}/deploys?per_page=1`, {
+  const list = await getJson<NDeploy[]>('Netlify', `${API}/sites/${encodeURIComponent(siteId)}/deploys?production=true&per_page=5`, {
     headers: headers(),
   });
-  return list?.[0];
+  return list?.find((d) => !d.context || d.context === 'production');
 }
 
 /** Linked GitHub repo name in lower case ("Anis1988/Trading" → "trading"). */
