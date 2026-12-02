@@ -1,4 +1,4 @@
-// Everything on the dashboard, in one answer: each app's site, deploy, code, checks, jobs, plus spend and setup.
+// Everything on the dashboard, in one answer: each app's site, deploy, code, checks, jobs, plus spend and the keys.
 
 import { cached } from './cache.js';
 import { CATALOG } from './catalog.js';
@@ -7,8 +7,9 @@ import { hasGitHub, latestRun, OWNER, repoBasics, schedules } from './github.js'
 import { errorText } from './http.js';
 import { deployOf as netlifyDeploy, hasNetlify, latestDeploy, repoOf as netlifyRepo, sites, type NSite } from './netlify.js';
 import { getSpend } from './spend.js';
-import type { AppDef, AppStatus, Extra, HostInfo, RepoInfo, SetupItem, SiteCheck, Status, Tone } from './types.js';
+import type { AppDef, AppStatus, Extra, HostInfo, RepoInfo, SiteCheck, Status, Tone } from './types.js';
 export type { Flags };
+import { keyStatus } from './keys.js';
 import { checkSite } from './uptime.js';
 import { dashboardOf, deployOf as vercelDeploy, hasVercel, productionUrl, projects, repoOf as vercelRepo, type VProject } from './vercel.js';
 
@@ -145,14 +146,6 @@ async function buildStatus(): Promise<Status> {
       .map((s): Extra => ({ platform: 'netlify', name: s.name, url: s.ssl_url ?? s.url, dashboard: s.admin_url, deploy: netlifyDeploy(s.published_deploy) })),
   ];
 
-  const setup: SetupItem[] = [
-    { key: 'APP_ACCESS_TOKEN', ok: true, required: true, unlocks: 'The access code you type to open this page' },
-    { key: 'GITHUB_TOKEN', ok: hasGitHub(), required: false, unlocks: 'Commits, releases, checks, and turning scheduled jobs off and on' },
-    { key: 'VERCEL_TOKEN', ok: hasVercel(), required: false, unlocks: 'Deploy status, addresses and the pause switch for Vercel apps' },
-    { key: 'NETLIFY_TOKEN', ok: hasNetlify(), required: false, unlocks: 'Deploy status for Netlify sites' },
-    { key: 'ANTHROPIC_ADMIN_KEY', ok: !!process.env.ANTHROPIC_ADMIN_KEY, required: false, unlocks: 'Claude spend for all your apps together' },
-    { key: 'KV_REST_API_URL', ok: hasKv(), required: false, unlocks: 'The kill switch every app checks (Vercel → Storage → Upstash Redis → connect to this project)' },
-  ];
 
   const killStatus: Status['kill'] = {
     configured: kvOn,
@@ -164,7 +157,7 @@ async function buildStatus(): Promise<Status> {
   };
   if (killError) problems.add(killError);
 
-  return { at: new Date().toISOString(), owner: OWNER, apps, extras, spend, setup, kill: killStatus, errors: [...problems] };
+  return { at: new Date().toISOString(), owner: OWNER, apps, extras, spend, keys: keyStatus(), kill: killStatus, errors: [...problems] };
 }
 
 const rank: Record<Tone, number> = { bad: 3, warn: 2, good: 1, muted: 0 };

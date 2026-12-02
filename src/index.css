@@ -269,9 +269,14 @@ a.mini:hover { background: var(--glass-strong); }
 
 .problem { border-color: rgba(245, 158, 11, 0.55); }
 .problem ul { margin: 0; padding-left: 18px; }
-.setup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.setup-list li { display: grid; grid-template-columns: 18px auto; gap: 2px 8px; align-items: baseline; }
-.setup-list li .small { grid-column: 2; }
+.key-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.key-list li { display: flex; align-items: flex-start; gap: 10px; }
+.key-state { width: 74px; flex-shrink: 0; font-weight: 600; padding-top: 2px; }
+.key-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.key-body b { font-weight: 600; }
+.key-body b .tag { margin-left: 6px; }
+.key-env { align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; font-size: 11.5px; }
+.key-get { flex-shrink: 0; min-height: 32px; padding: 0 12px; font-size: 12.5px; }
 .guide summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
 .guide summary::-webkit-details-marker { display: none; }
 .guide summary::after { content: '+'; font-size: 22px; color: var(--muted); }

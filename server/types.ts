@@ -108,11 +108,19 @@ export interface Spend {
   top?: { name: string; usd: number }[];
 }
 
-export interface SetupItem {
-  key: string;
-  ok: boolean;
-  required: boolean;
-  unlocks: string;
+/** One row of "Keys on the server": whether it's set, never its value. */
+export interface KeyState {
+  name: string;
+  /** Env var names (all needed). */
+  env: string[];
+  /** Other names that work too (older Upstash setups). */
+  alt?: string[];
+  for: string;
+  url: string;
+  set: boolean;
+  required?: boolean;
+  /** A setting with a working default, not a key: never "missing". */
+  pin?: boolean;
 }
 
 export interface Status {
@@ -121,7 +129,7 @@ export interface Status {
   apps: AppStatus[];
   extras: Extra[];
   spend: Spend;
-  setup: SetupItem[];
+  keys: KeyState[];
   /** The kill switch: is the store set up, and is AI off everywhere? */
   kill: { configured: boolean; aiOff: boolean; connected: number; of: number; updatedAt?: string; error?: string };
   errors: string[];

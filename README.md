@@ -27,7 +27,8 @@ It also shows Claude spend for the month (optional), and lists Vercel/Netlify pr
    - `VERCEL_TOKEN`: [Vercel → Account Settings → Tokens](https://vercel.com/account/settings/tokens). Add `VERCEL_TEAM_ID` only if the projects are in a team.
    - `NETLIFY_TOKEN` (optional): [Netlify personal access token](https://app.netlify.com/user/applications#personal-access-tokens).
    - `ANTHROPIC_ADMIN_KEY` (optional): Claude Console → Settings → Admin keys (organizations only).
-3. **Deployments → ⋯ → Redeploy** so the keys are used.
+   - Upstash Redis (kill switch): **Storage → Upstash Redis → connect** adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`.
+3. **Deployments → ⋯ → Redeploy** so the keys are used. The page's **🗝️ Keys on the server** card shows which keys are set (never their values).
 
 ## Add an app
 

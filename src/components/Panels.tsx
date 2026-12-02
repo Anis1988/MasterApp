@@ -1,4 +1,4 @@
-import type { AppStatus, Extra, SetupItem, Spend, Status } from '../../server/types';
+import type { AppStatus, Extra, KeyState, Spend, Status } from '../../server/types';
 import { ago, glyphBg, healthOf, initials, platformName, usd } from '../lib/format';
 import { Icon, PAUSE_ICON, Pill, PLAY_ICON, useArmed } from './ui';
 
@@ -240,26 +240,48 @@ export function SitesCard({ apps, busyId, onFlip }: { apps: AppStatus[]; busyId:
   );
 }
 
-export function SetupCard({ items }: { items: SetupItem[] }) {
+/** 🗝️ Keys on the server: set or not (never the value), what each is for, its env name(s), where to get it. */
+export function KeysCard({ keys }: { keys: KeyState[] }) {
+  const needed = keys.filter((k) => !k.pin);
   return (
-    <section className="glass card" aria-label="Setup">
+    <section className="glass card" aria-label="Keys on the server" id="keys">
       <div className="panel-head">
-        <h2>Setup</h2>
+        <h2>🗝️ Keys on the server</h2>
         <span className="small muted">
-          {items.filter((s) => s.ok).length}/{items.length} keys
+          {needed.filter((k) => k.set).length}/{needed.length} set up
         </span>
       </div>
-      <p className="small muted">Add these in Vercel → this project → Settings → Environment Variables, then redeploy. The Guide at the bottom says where to get each one.</p>
-      <ul className="setup-list">
-        {items.map((s) => (
-          <li key={s.key}>
-            <span className={s.ok ? 'good-text' : 'muted'}>{s.ok ? '✓' : '○'}</span>
-            <code>{s.key}</code>
-            <span className="small muted">{s.unlocks}</span>
-          </li>
-        ))}
-      </ul>
+      <p className="small muted">Add them in Vercel → this project → Settings → Environment Variables, then redeploy. Only “set or not” is shown here, never a key.</p>
+      <KeyRows keys={keys} />
     </section>
+  );
+}
+
+export function KeyRows({ keys }: { keys: KeyState[] }) {
+  return (
+    <ul className="key-list">
+      {keys.map((k) => (
+        <li key={k.name}>
+          <span className={`key-state small ${k.set ? 'good-text' : k.pin ? 'muted' : 'warn-text'}`}>{k.set ? '✓ Set up' : k.pin ? '○ Optional' : '○ Missing'}</span>
+          <span className="key-body">
+            <b>
+              {k.name}
+              {k.required && <span className="tag">required</span>}
+            </b>
+            <span className="small muted">{k.for}</span>
+            <code className="key-env">
+              {k.env.join(' + ')}
+              {k.alt ? ` (or ${k.alt.join(' + ')})` : ''}
+            </code>
+          </span>
+          {!k.set && (
+            <a className="btn key-get" href={k.url} target="_blank" rel="noreferrer">
+              {k.pin ? 'Where' : 'Get key'}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -346,6 +368,11 @@ export function Guide() {
       <h3>Light and dark</h3>
       <p>The moon / sun button at the top switches between light and dark glass on this device. Until you pick, it follows your phone or computer.</p>
       <h3>Setting it up (once)</h3>
+      <p>
+        The <b>🗝️ Keys on the server</b> card lists every key Master uses: <i>✓ Set up</i> or <i>○ Missing</i>, what it’s for, its name in
+        Vercel and a <i>Get key</i> button. It only says whether a key is there, never the key itself. It sits at the top while a key is missing,
+        otherwise near the bottom.
+      </p>
       <ol>
         <li>
           <code>APP_ACCESS_TOKEN</code>: make up a long password. You type it once on each phone or computer.
@@ -373,6 +400,10 @@ export function Guide() {
         </li>
         <li>
           <code>ANTHROPIC_ADMIN_KEY</code> (optional): Claude Console → Settings → Admin keys. Only organizations have admin keys.
+        </li>
+        <li>
+          Upstash Redis (for the kill switch): Vercel → this project → Storage → Upstash Redis → connect. It adds <code>KV_REST_API_URL</code> and{' '}
+          <code>KV_REST_API_TOKEN</code> by itself.
         </li>
         <li>Vercel → Deployments → ⋯ → Redeploy, so the new keys are used.</li>
       </ol>

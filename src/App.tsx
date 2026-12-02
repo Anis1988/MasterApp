@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ActionResult, Status } from '../server/types';
 import { AppCard } from './components/AppCard';
 import { Login } from './components/Login';
-import { DevicesCard, ExtrasCard, Guide, Overview, SetupCard, SitesCard, SpendCard } from './components/Panels';
+import { DevicesCard, ExtrasCard, Guide, KeysCard, Overview, SitesCard, SpendCard } from './components/Panels';
 import { PauseAll } from './components/PauseAll';
 import { Backdrop, Icon, Spinner } from './components/ui';
 import { ApiError, clearCode, fetchStatus, flip, getCode, setAiEverywhere, setCode, type Target } from './lib/api';
@@ -109,7 +109,7 @@ export default function App() {
   const isProblem = (a: (typeof apps)[number]) => !a.paused && (a.tone === 'bad' || a.tone === 'warn');
   const mineProblems = mine.filter(isProblem);
   const shownMine = onlyProblems ? mineProblems : mine;
-  const missingSetup = status?.setup.some((s) => !s.ok) ?? false;
+  const missingSetup = status?.keys.some((k) => !k.set && !k.pin) ?? false;
 
   return (
     <>
@@ -179,7 +179,7 @@ export default function App() {
               <PauseAll apps={apps} kill={status.kill} busy={busy === 'all'} aiBusy={busy === 'ai'} results={results} onAct={act} onAi={(off) => void aiAct(off)} />
             </div>
 
-            {missingSetup && <SetupCard items={status.setup} />}
+            {missingSetup && <KeysCard keys={status.keys} />}
 
             {status.errors.length > 0 && (
               <div className="glass card problem">
@@ -240,7 +240,7 @@ export default function App() {
             </div>
 
             {status.extras.length > 0 && <ExtrasCard extras={status.extras} />}
-            {!missingSetup && <SetupCard items={status.setup} />}
+            {!missingSetup && <KeysCard keys={status.keys} />}
             <Guide />
           </>
         )}
