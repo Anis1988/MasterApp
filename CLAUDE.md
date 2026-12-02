@@ -11,4 +11,6 @@
 - Health colour (owner's rule, `verdict` in `server/status.ts`): a thick border + a colour band across the top of each app's card, website tile and Phone & PC row (owner's pick "D"; `[data-health]` → `--health` in `src/index.css`; the whole card, not the icon), plus its label and site dot. Green = live and fine; yellow = live but something wrong (last build failed while the old version still serves, checks failing, slow); red = offline only (site doesn't answer or answers with an error). Paused = purple, no data = grey; apps without a site are never red.
 - Phone-friendly is required: check a 390px-wide layout for any UI change, in light and dark.
 - Keep the Guide (`Guide` in `src/components/Panels.tsx`) up to date with user-visible changes, in plain everyday words.
+- 🗝️ Keys on the server (`KeysCard`/`KeyRows` in `src/components/Panels.tsx`; `server/keys.ts` → `status.keys` from GET /api/status): every key/setting with ✓ Set up / ○ Missing (○ Optional for `pin` settings), what it's for, env names, Get key link. Only booleans leave the server. Add new keys there.
+- Apps must ask Master's public domain (`master-app-beige.vercel.app`, default in `connect/master-switch.ts`): `master-app-anis-s-team1.vercel.app` is behind Vercel Authentication.
 - Do not add automated tests unless asked.
